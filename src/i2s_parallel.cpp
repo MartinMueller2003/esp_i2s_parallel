@@ -156,6 +156,7 @@ esp_err_t esp_i2s_parallel::driver_install(i2s_parallel_config_t & _conf)
     // Probably relevant for buffering from the DMA controller
     I2S_hal.dev->fifo_conf.rx_data_num = 32; // Thresholds.
     I2S_hal.dev->fifo_conf.tx_data_num = 32;
+    i2s_ll_tx_force_enable_fifo_mod(I2S_hal.dev, true);
 
     // Enable DMA support
     i2s_ll_enable_dma(I2S_hal.dev, true);
