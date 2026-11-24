@@ -15,8 +15,8 @@ extern "C"
 
 enum I2sParallelDmaBufferOwner
 {
-    I2sParallelDmaBufferOwnerDMA = 0,
-    I2sParallelDmaBufferOwnerCPU = 1,
+    I2sParallelDmaBufferOwnerDMA = 1,
+    I2sParallelDmaBufferOwnerCPU = 0,
 };
 
 typedef enum
