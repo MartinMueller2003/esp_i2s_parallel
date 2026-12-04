@@ -43,6 +43,13 @@ void IRAM_ATTR esp_i2s_parallel::ISR_Handler()
 
             // invoke the next level up handler
             (*conf.irq_hndlr)(conf.arg1, (void *)(AddressOfLatestBuffer));
+
+        } // if (status & I2S_OUT_EOF_INT_ST)
+
+        if (status & I2S_OUT_DSCR_ERR_INT_ST)
+        {
+            // Once the CPU sets owner = 1 on the stalled descriptor, restart the link
+            I2S_hal.dev->out_link.restart = 1;
         }
 
     } while (false);
@@ -256,7 +263,16 @@ esp_err_t esp_i2s_parallel::send_dma(lldesc_t *dma_descriptor)
     dev_reset();
 
     // Configure DMA burst mode
-    I2S_hal.dev->lc_conf.val = I2S_OUT_DATA_BURST_EN | I2S_OUTDSCR_BURST_EN;
+/*
+    I2S_hal.dev->lc_conf.val = I2S_OUT_DATA_BURST_EN |
+                               I2S_OUTDSCR_BURST_EN |
+                               I2S_OUT_AUTO_WRBACK |
+                               I2S_CHECK_OWNER |
+                               I2S_OUT_EOF_MODE;
+*/
+    I2S_hal.dev->lc_conf.val = I2S_OUT_DATA_BURST_EN | 
+                               I2S_OUTDSCR_BURST_EN |
+                               I2S_OUT_AUTO_WRBACK;
     // Set address of DMA descriptor
     // Start DMA operation
     i2s_hal_start_tx_link(&I2S_hal, (uint32_t)dma_descriptor);
