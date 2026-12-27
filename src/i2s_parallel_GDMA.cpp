@@ -1,3 +1,5 @@
+#if SOC_GDMA_SUPPORTED
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -361,3 +363,4 @@ void esp_i2s_parallel::iomux_set_signal(gpio_num_t gpio, int signal)
     gpio_matrix_out(gpio, signal, false, false);
 } // iomux_set_signal
 
+#endif // SOC_GDMA_SUPPORTED
