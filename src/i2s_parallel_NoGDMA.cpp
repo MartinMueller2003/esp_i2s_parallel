@@ -1,6 +1,18 @@
+/*
+*  This program is provided free for you to use in any way that you wish,
+*  subject to the laws and regulations where you are using it.  Due diligence
+*  is strongly suggested before using this code.  Please give credit where due.
+*
+*  The Author makes no warranty of any kind, express or implied, with regard
+*  to this program or the documentation contained in this document.  The
+*  Author shall not be liable in any event for incidental or consequential
+*  damages in connection with, or arising out of, the furnishing, performance
+*  or use of these programs.
+*
+*/
+
 #if !SOC_GDMA_SUPPORTED
 
-#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +26,7 @@
 #include "i2s_parallel.hpp"
 
 static i2s_dev_t *I2S[I2S_NUM_MAX] = {&I2S0, &I2S1};
+static DMA_HEADER_TYPE TransmitDmaEntries[I2S_NumSendBuffers] DRAM_ATTR __attribute__ ( (aligned (4)));
 
 //----------------------------------------------------------------------------
 static void IRAM_ATTR IRQ_Handler(void *arg)
@@ -40,12 +53,18 @@ void IRAM_ATTR esp_i2s_parallel::ISR_Handler()
         if (status & I2S_OUT_EOF_INT_ST)
         {
             // get the last completed buffer
-            uint32_t AddressOfLatestBuffer;
-            i2s_hal_get_out_eof_des_addr(&I2S_hal, &AddressOfLatestBuffer);
+            uint32_t _AddressOfLatestDmaEntry;
+            i2s_hal_get_out_eof_des_addr(&I2S_hal, &_AddressOfLatestDmaEntry);
+
+            DMA_HEADER_TYPE * AddressOfLatestDmaEntry = (DMA_HEADER_TYPE *) _AddressOfLatestDmaEntry;
 
             // invoke the next level up handler
-            (*conf.irq_hndlr)(conf.arg1, (void *)(AddressOfLatestBuffer));
+            (*conf.irq_hndlr)(conf.arg1, (void *)(AddressOfLatestDmaEntry->buf));
 
+            // hand the buffer back to the dma engine
+            AddressOfLatestDmaEntry->eof = true; // cause an end of buffer interrupt
+            AddressOfLatestDmaEntry->owner = I2sParallelDmaBufferOwnerDMA;
+        
         } // if (status & I2S_OUT_EOF_INT_ST)
 
         if (status & I2S_OUT_DSCR_ERR_INT_ST)
@@ -57,6 +76,27 @@ void IRAM_ATTR esp_i2s_parallel::ISR_Handler()
     } while (false);
 
 } // ISR_Handler
+
+//----------------------------------------------------------------------------
+esp_i2s_parallel::esp_i2s_parallel()
+{
+    uint BufferId = 0;
+    for (auto &CurrentDmaEntry : TransmitDmaEntries)
+    {
+        CurrentDmaEntry.size = 0;
+        CurrentDmaEntry.length = 0;
+        CurrentDmaEntry.offset = 0; // Always start at the begining of the buffer
+        CurrentDmaEntry.sosf = false;
+        CurrentDmaEntry.eof = true; // cause an end of buffer interrupt
+        CurrentDmaEntry.buf = nullptr;
+        CurrentDmaEntry.qe.stqe_next = &TransmitDmaEntries[(BufferId + 1) % I2S_NumSendBuffers];
+        CurrentDmaEntry.owner = I2sParallelDmaBufferOwnerCPU;
+
+        // next buffer ID
+        ++BufferId;
+    }
+
+} // esp_i2s_parallel
 
 //----------------------------------------------------------------------------
 esp_err_t esp_i2s_parallel::driver_install(i2s_parallel_config_t & _conf)
@@ -84,6 +124,14 @@ esp_err_t esp_i2s_parallel::driver_install(i2s_parallel_config_t & _conf)
     {
         // printf("Invalid target sample rate %u\n", clk_div_main);
         return ESP_ERR_INVALID_ARG;
+    }
+
+    uint8_t * CurrentBufferPointer = conf.DataBufferArray;
+    for (uint DmaIndex = 0; DmaIndex < I2S_NumSendBuffers; ++DmaIndex, CurrentBufferPointer += conf.IndividualBufferSize)
+    {
+        TransmitDmaEntries[DmaIndex].buf    = CurrentBufferPointer;
+        TransmitDmaEntries[DmaIndex].length = conf.IndividualBufferSize;
+        TransmitDmaEntries[DmaIndex].size   = conf.IndividualBufferSize;
     }
 
     i2s_hal_init(&I2S_hal, conf.port);
@@ -257,7 +305,7 @@ void esp_i2s_parallel::SetClockValues( )
 } // SetClockValues
 
 //----------------------------------------------------------------------------
-esp_err_t esp_i2s_parallel::send_dma(lldesc_t *dma_descriptor)
+esp_err_t esp_i2s_parallel::StartDma()
 {
     // Stop all ongoing DMA operations
     i2s_ll_tx_stop_link(I2S_hal.dev);
@@ -277,11 +325,11 @@ esp_err_t esp_i2s_parallel::send_dma(lldesc_t *dma_descriptor)
                                I2S_OUT_AUTO_WRBACK;
     // Set address of DMA descriptor
     // Start DMA operation
-    i2s_hal_start_tx_link(&I2S_hal, (uint32_t)dma_descriptor);
+    i2s_hal_start_tx_link(&I2S_hal, (uint32_t)&TransmitDmaEntries[0]);
     i2s_ll_tx_start(I2S_hal.dev);
 
     return ESP_OK;
-} // send_dma
+} // StartDma
 
 //----------------------------------------------------------------------------
 void esp_i2s_parallel::dma_reset()

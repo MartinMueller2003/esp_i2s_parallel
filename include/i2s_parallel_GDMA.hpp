@@ -1,10 +1,8 @@
 #pragma once
 
-#if defined(ARDUINO_ARCH_ESP32)
-#include "sdkconfig.h"
-#endif
+#if defined(SOC_GDMA_SUPPORTED)
 
-#if defined(USE_GDMA)
+#include "sdkconfig.h"
 
 #include "driver/gpio.h"
 #include "driver/i2s.h"
@@ -58,8 +56,8 @@ public:
 
     esp_err_t driver_install(i2s_parallel_config_t &conf);
     void iomux_set_signal(gpio_num_t gpio, int signal);
-    esp_err_t send_dma(dma_descriptor_t *dma_descriptor);
+    esp_err_t StartDma(dma_descriptor_t *dma_descriptor);
     double get_clockNS() const { return ClockTimeNS; }
 };
 
-#endif // CONFIG_IDF_TARGET_ESP32S3
+#endif // SOC_GDMA_SUPPORTED
