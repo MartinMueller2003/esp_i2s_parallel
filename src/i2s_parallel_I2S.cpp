@@ -11,7 +11,7 @@
 *
 */
 #include "soc/soc_caps.h"
-#if defined(SOC_LCD_I80_SUPPORTED)
+#if !defined(SOC_LCDCAM_SUPPORTED)
 
 #include "i2s_parallel.hpp"
 
@@ -405,4 +405,4 @@ void esp_i2s_parallel::iomux_set_signal(gpio_num_t gpio, int signal)
     gpio_matrix_out(gpio, signal, false, false);
 } // iomux_set_signal
 
-#endif // !SOC_GDMA_SUPPORTED
+#endif // !SOC_LCDCAM_SUPPORTED
