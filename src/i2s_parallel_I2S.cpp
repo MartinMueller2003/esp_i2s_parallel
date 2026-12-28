@@ -11,7 +11,7 @@
 *
 */
 #include "soc/soc_caps.h"
-#if defined(SOC_I2S_SUPPORTED)
+#if defined(SOC_LCD_I80_SUPPORTED)
 
 #include "i2s_parallel.hpp"
 
@@ -72,7 +72,7 @@ void IRAM_ATTR esp_i2s_parallel::ISR_Handler()
 } // ISR_Handler
 
 //----------------------------------------------------------------------------
-esp_i2s_parallel::esp_i2s_parallel()
+esp_i2s_parallel::esp_i2s_parallel ()
 {
     uint BufferId = 0;
     for (auto &CurrentDmaEntry : TransmitDmaEntries)

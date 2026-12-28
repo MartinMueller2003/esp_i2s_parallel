@@ -35,10 +35,10 @@ typedef enum
     I2S_PARALLEL_WIDTH_MAX
 } i2s_parallel_sample_width_t;
 
-#ifndef i2s_port_t
+#if defined(SOC_LCDCAM_SUPPORTED)
 enum i2s_port_t {I2S_NUM_0, I2S_NUM_1, I2S_NUM_MAX} ;
 typedef uint32_t i2s_hal_context_t ;
-#endif // ifndef i2s_port_t
+#endif // if defined(SOC_LCDCAM_SUPPORTED)
 
 typedef void (*I2S_intr_handler_t)(void *arg1, void * buffer);
 typedef struct

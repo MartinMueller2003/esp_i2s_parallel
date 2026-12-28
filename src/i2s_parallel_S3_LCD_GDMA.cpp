@@ -69,6 +69,7 @@ void IRAM_ATTR esp_i2s_parallel::ISR_Handler ()
     // ESP32-S3 DMA completion is handled by OnTransferEof.
 }
 
+//----------------------------------------------------------------------------
 esp_i2s_parallel::esp_i2s_parallel()
 {
     uint BufferId = 0;
