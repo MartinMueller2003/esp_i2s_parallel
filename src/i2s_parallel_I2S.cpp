@@ -11,7 +11,7 @@
 *
 */
 #include "soc/soc_caps.h"
-#if defined(SOC_I2S_LCD_I80_VARIANT) && defined(SOC_LCD_I80_SUPPORTED)
+#if defined(SOC_I2S_SUPPORTED)
 
 #include "i2s_parallel.hpp"
 

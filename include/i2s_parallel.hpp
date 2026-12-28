@@ -16,14 +16,14 @@ extern "C"
 {
     #include <esp_err.h>
     #include "soc/soc_caps.h"
-    #if defined(SOC_LCDCAM_I80_LCD_SUPPORTED) && SOC_LCDCAM_I80_LCD_SUPPORTED
+    #if defined(SOC_LCDCAM_SUPPORTED)
         #include "esp_private/gdma.h"
         #include "hal/dma_types.h"
     #else
         #include "hal/i2s_hal.h"
         #include <driver/i2s.h>
         #include <rom/lldesc.h>
-    #endif // defined(SOC_LCDCAM_I80_LCD_SUPPORTED) && SOC_LCDCAM_I80_LCD_SUPPORTED
+    #endif // defined(SOC_LCDCAM_SUPPORTED)
     #include <driver/gpio.h>
 }
 
@@ -34,6 +34,11 @@ typedef enum
     I2S_PARALLEL_WIDTH_24,
     I2S_PARALLEL_WIDTH_MAX
 } i2s_parallel_sample_width_t;
+
+#ifndef i2s_port_t
+enum i2s_port_t {I2S_NUM_0, I2S_NUM_1, I2S_NUM_MAX} ;
+typedef uint32_t i2s_hal_context_t ;
+#endif // ifndef i2s_port_t
 
 typedef void (*I2S_intr_handler_t)(void *arg1, void * buffer);
 typedef struct
