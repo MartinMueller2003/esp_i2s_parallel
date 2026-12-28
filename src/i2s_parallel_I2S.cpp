@@ -10,20 +10,14 @@
 *  or use of these programs.
 *
 */
+#include "soc/soc_caps.h"
+#if defined(SOC_I2S_LCD_I80_VARIANT) && defined(SOC_LCD_I80_SUPPORTED)
 
-#if !SOC_GDMA_SUPPORTED
+#include "i2s_parallel.hpp"
 
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
-
-#include <driver/gpio.h>
 #include <driver/periph_ctrl.h>
 #include <rom/gpio.h>
 #include <soc/gpio_sig_map.h>
-#include <math.h>
-
-#include "i2s_parallel.hpp"
 
 static i2s_dev_t *I2S[I2S_NUM_MAX] = {&I2S0, &I2S1};
 static DMA_HEADER_TYPE TransmitDmaEntries[I2S_NumSendBuffers] DRAM_ATTR __attribute__ ( (aligned (4)));
