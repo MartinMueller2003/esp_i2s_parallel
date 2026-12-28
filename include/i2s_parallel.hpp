@@ -19,11 +19,12 @@ extern "C"
     #if defined(SOC_LCDCAM_I80_LCD_SUPPORTED) && SOC_LCDCAM_I80_LCD_SUPPORTED
         #include "esp_private/gdma.h"
         #include "hal/dma_types.h"
+    #else
+        #include "hal/i2s_hal.h"
+        #include <driver/i2s.h>
+        #include <rom/lldesc.h>
     #endif // defined(SOC_LCDCAM_I80_LCD_SUPPORTED) && SOC_LCDCAM_I80_LCD_SUPPORTED
-    #include "hal/i2s_hal.h"
     #include <driver/gpio.h>
-    #include <driver/i2s.h>
-    #include <rom/lldesc.h>
 }
 
 typedef enum
