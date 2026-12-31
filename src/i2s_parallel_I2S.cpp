@@ -84,7 +84,7 @@ esp_i2s_parallel::esp_i2s_parallel ()
         CurrentDmaEntry.eof = true; // cause an end of buffer interrupt
         CurrentDmaEntry.buf = nullptr;
         CurrentDmaEntry.qe.stqe_next = &TransmitDmaEntries[(BufferId + 1) % I2S_NumSendBuffers];
-        CurrentDmaEntry.owner = I2sParallelDmaBufferOwnerCPU;
+        CurrentDmaEntry.owner = I2sParallelDmaBufferOwnerDMA;
 
         // next buffer ID
         ++BufferId;
